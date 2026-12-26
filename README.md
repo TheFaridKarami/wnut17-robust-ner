@@ -2,7 +2,7 @@
 
 A comparative study and engineering implementation of Named Entity Recognition (NER) using classical machine learning, recurrent neural networks, CRF-based architectures, and pretrained Transformer models.
 
-The project focuses on recognizing entities in noisy, informal, and emerging language, using the **WNUT 2017 Emerging and Rare Entities** dataset.
+The project focuses on recognizing entities in noisy, informal, and emerging language using the **WNUT 2017 Emerging and Rare Entities** dataset.
 
 ## Overview
 
@@ -15,7 +15,7 @@ Unlike conventional NER datasets, WNUT17 contains challenging social media conte
 - Abbreviations, usernames, and hashtags.
 - Rare entities and ambiguous expressions.
 
-The project implements and evaluates multiple approaches to understand their performance differences and limitations.
+This project implements and evaluates multiple approaches to investigate their performance, strengths, and limitations.
 
 ## Entity Categories
 
@@ -25,12 +25,12 @@ The dataset contains six entity categories:
 |---|---|
 | Corporation | Companies and organizations |
 | Creative Work | Books, movies, songs, and other creative works |
-| Group | Groups, communities, and organizations |
+| Group | Groups and communities |
 | Location | Geographical locations |
 | Person | Names of people |
 | Product | Products and commercial items |
 
-The models use BIO tagging:
+The models use the BIO tagging scheme:
 
 - `B-`: Beginning of an entity.
 - `I-`: Inside an entity.
@@ -38,7 +38,7 @@ The models use BIO tagging:
 
 ## Models
 
-The project implements the following architectures:
+The project explores several model families.
 
 ### Classical Machine Learning
 
@@ -57,7 +57,7 @@ The project implements the following architectures:
 - BERT-based token classification
 - Pretrained `bert-base-cased` architecture
 
-These models provide different approaches to sequence labeling, from traditional feature engineering to contextual representations learned through pretrained language models.
+These approaches provide a comparison between traditional feature engineering, sequential neural architectures, structured prediction, and contextual representations learned through pretrained language models.
 
 ## Evaluation
 
@@ -82,7 +82,7 @@ The selected BERT model achieved the following results on the official test spli
 
 The validation micro F1-score reached **0.5722**.
 
-These results indicate that the model has a reasonable ability to recognize entities but still struggles with entity recall, particularly for rare and less frequent categories.
+The difference between validation and test performance indicates a generalization gap. In particular, the relatively low recall suggests that the model misses a considerable proportion of actual entities.
 
 ### Additional Evaluation
 
@@ -93,55 +93,35 @@ The project also investigates:
 - Sensitivity to text transformations.
 - Missed, spurious, boundary, and incorrect-type predictions.
 
-The results highlight the difficulty of recognizing emerging and rare entities in informal text.
+These analyses help identify where the models struggle and why emerging and rare entities remain difficult to recognize.
 
 ## Project Structure
+
+The core source package uses a flat module structure:
 
 ```text
 wnut17-robust-ner/
 │
 ├── configs/
-│   ├── base.yaml
-│   └── model.yaml
-│
 ├── data/
-│
 ├── artifacts/
-│   ├── bert_wnut17/
-│   ├── checkpoints/
-│   └── ...
+│   └── bert_wnut17/
 │
 ├── docs/
-├── models/
 ├── notebooks/
 ├── reports/
-│
 ├── scripts/
-│   ├── train.py
-│   ├── predict.py
-│   ├── robustness.py
-│   └── error_analysis.py
 │
 ├── src/
 │   └── wnut_ner/
+│       ├── __init__.py
+│       ├── api.py
 │       ├── data.py
 │       ├── evaluate.py
 │       ├── features.py
+│       ├── models.py
 │       ├── predict.py
-│       ├── utils.py
-│       ├── api.py
-│       │
-│       ├── models/
-│       │   ├── classical.py
-│       │   ├── recurrent.py
-│       │   ├── hybrid.py
-│       │   └── transformer.py
-│       │
-│       └── training/
-│           ├── classical_train.py
-│           ├── recurrent_train.py
-│           ├── hybrid_train.py
-│           └── transformer_train.py
+│       └── train.py
 │
 ├── tests/
 ├── Dockerfile
@@ -154,7 +134,7 @@ wnut17-robust-ner/
 
 ### Requirements
 
-- Python 3.11 or newer
+- Python 3.11
 - pip
 - Git
 - CUDA-compatible GPU (optional)
@@ -162,7 +142,7 @@ wnut17-robust-ner/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/TheFaridKarami/wnut17-robust-ner.git
 cd wnut17-robust-ner
 ```
 
@@ -174,13 +154,13 @@ python -m venv .venv
 
 Activate it:
 
-Linux/macOS:
+**Linux/macOS**
 
 ```bash
 source .venv/bin/activate
 ```
 
-Windows:
+**Windows**
 
 ```powershell
 .venv\Scripts\activate
@@ -193,13 +173,13 @@ pip install --upgrade pip
 pip install -e ".[dev]"
 ```
 
-The project uses PyTorch, Hugging Face Transformers, scikit-learn, Hugging Face Datasets, and other NLP libraries.
+The project uses PyTorch, Hugging Face Transformers, Hugging Face Datasets, scikit-learn, and other NLP libraries.
 
 For GPU acceleration, install a PyTorch build compatible with your CUDA environment.
 
 ## Training
 
-The training CLI supports individual model families.
+The training interface supports individual model families.
 
 Train classical models:
 
@@ -231,7 +211,7 @@ Train all model families:
 python scripts/train.py all
 ```
 
-**Note:** Training the Transformer requires downloading the pretrained model if it is not already available locally. Training also requires the WNUT17 dataset to be accessible through the project's data-loading pipeline.
+**Note:** Transformer training requires access to the pretrained model. The WNUT17 dataset must also be available through the project's data-loading pipeline.
 
 ## Inference
 
@@ -267,23 +247,21 @@ http://127.0.0.1:8000/docs
 
 **GET `/health`**
 
-Example:
-
 ```bash
 curl http://127.0.0.1:8000/health
 ```
 
-Response:
+Example response:
 
 ```json
 {
     "status": "healthy",
     "model": "bert_wnut17",
-    "device": "cuda"
+    "device": "cpu"
 }
 ```
 
-The device may be `cpu` depending on the execution environment.
+The device depends on the available execution environment.
 
 ### Entity Prediction
 
@@ -325,11 +303,13 @@ Example response structure:
 }
 ```
 
-The confidence values above are illustrative. Actual predictions depend on model output.
+The confidence values are illustrative. Actual predictions depend on model output.
 
 ## Docker
 
 The application can be containerized using Docker.
+
+The provided Docker configuration runs the API using CPU inference.
 
 ### Build the image
 
@@ -370,9 +350,9 @@ docker stop wnut17-ner
 docker rm wnut17-ner
 ```
 
-The Docker deployment uses CPU inference. Native GPU inference is available when running the application in a compatible local environment.
+**Important:** The fine-tuned model directory must be available in the Docker build context. The Docker configuration copies the `artifacts/bert_wnut17/` directory into the image.
 
-**Important:** The fine-tuned model directory must be included in the Docker build context.
+Native GPU inference is available when running the application in a compatible local environment with the required GPU configuration.
 
 ## Testing
 
@@ -384,7 +364,7 @@ Run the test suite:
 pytest tests -v
 ```
 
-The project has previously passed **53 automated tests**.
+The project previously passed **53 automated tests**. This figure reflects a previous test run, not a claim that the current repository has just been tested.
 
 ## Technologies
 
@@ -413,7 +393,7 @@ Despite the different architectures and experiments, several challenges remain:
 - The model demonstrates a validation-to-test performance gap.
 - Entity recall remains an important area for improvement.
 
-These limitations reflect the difficulty of emerging-entity recognition rather than a failure of the NER task itself.
+These limitations reflect the difficulty of emerging-entity recognition in informal text.
 
 ## Future Improvements
 
